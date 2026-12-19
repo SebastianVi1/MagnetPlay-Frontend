@@ -1,329 +1,118 @@
-.mainWrapper {
-  height: 100%;
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
-  color: white;
+.page {
   position: relative;
+}
+
+.art {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(78vh, 760px);
   overflow: hidden;
 }
 
-.mainContent {
-  position: relative;
+.art img {
+  width: 100%;
   height: 100%;
-  display: flex;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--bg) 0%, rgb(15 17 21 / 0.2) 80%),
+    linear-gradient(
+      90deg,
+      rgb(15 17 21 / 0.88) 0%,
+      rgb(15 17 21 / 0.72) 55%,
+      rgb(15 17 21 / 0.1) 90%
+    );
+}
+
+.info {
+  display: grid;
+  grid-template-columns: clamp(200px, 21vw, 300px) minmax(0, 720px);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: end;
+  padding: max(calc(var(--nav-height) + 40px), 24vh) var(--gutter) 0;
+}
+
+.playing .info {
   align-items: start;
-  padding: 10px 40px;
-  box-sizing: border-box;
+  padding-top: 40px;
 }
 
-.backgroundImage {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+.playing {
+  padding-top: var(--nav-height);
 }
 
-.backgroundImage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(8px) brightness(0.3);
+.title {
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  font-stretch: 66%;
+  font-weight: 750;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
-.movieContent {
+.actions {
   display: flex;
-  gap: 60px;
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 10px;
-}
-
-.moviePoster {
-  flex-shrink: 0;
-}
-
-.moviePoster img {
-  width: 300px;
-  height: 450px;
-  object-fit: cover;
-  border-radius: 15px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  border: 3px solid rgba(79, 172, 254, 0.3);
-}
-
-.movieInfo {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.movieTitle {
-  font-size: 48px;
-  font-weight: bold;
-  color: #ffd700;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-  margin: 0;
-}
-
-.movieYear {
-  font-size: 24px;
-  color: #ffffff;
-  margin: 0;
-  opacity: 0.9;
-}
-
-.movieDuration {
-  font-size: 18px;
-  color: #cccccc;
-  margin: 0;
-  font-weight: 500;
-}
-
-.metadataRow {
-  display: flex;
-  align-items: center;
-  gap: 18px;
   flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
 }
 
-.tmdbRating {
-  font-size: 16px;
-  color: #ffd700;
-  font-weight: 600;
-  background: rgba(0, 0, 0, 0.4);
-  padding: 4px 10px;
-  border-radius: 8px;
+.favorite[aria-pressed="true"] svg {
+  color: var(--accent);
 }
 
-.genresContainer {
-  display: flex;
-  gap: 20px;
-}
-
-.movieSynopsis {
-  background: rgba(0, 0, 0, 0.6);
-  padding: 25px;
-  border-radius: 15px;
-  border-left: 4px solid #4facfe;
-}
-
-.movieSynopsis p {
-  font-size: 16px;
+.overview {
+  max-width: 66ch;
+  margin-top: 26px;
+  font-size: 1.0625rem;
   line-height: 1.6;
-  margin: 0;
-  color: #ffffff;
 }
 
-.loadingContainer {
+.error {
+  margin-top: 12px;
+  color: var(--danger);
+}
+
+.status {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
-  color: white;
+  padding: calc(var(--nav-height) + 40px) var(--gutter) 0;
 }
 
-.loadingSpinner {
-  width: 50px;
-  height: 50px;
-  border: 3px solid rgba(79, 172, 254, 0.3);
-  border-top: 3px solid #4facfe;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20px;
-}
-
-.videoPlayerContainer {
-  width: 100%;
-  margin-top: 20px;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  background-color: #000;
-  position: relative;
-}
-
-.videoPlayerContainer video {
-  width: 100%;
-  height: auto;
-  max-height: 70vh;
-  display: block;
-  object-fit: contain;
-  background-color: #000;
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-/* Video player responsive styles */
-@media (max-width: 1200px) {
-  .movieContent {
-    flex-direction: column;
-    gap: 30px;
+@media (max-width: 720px) {
+  .art {
+    height: 62vw;
   }
 
-  .moviePoster {
-    align-self: center;
+  .art::after {
+    background: linear-gradient(0deg, var(--bg) 0%, rgb(15 17 21 / 0.1) 80%);
   }
 
-  .moviePoster img {
-    width: 250px;
-    height: 375px;
-  }
-}
-
-@media (max-width: 768px) {
-  .mainContent {
-    padding: 10px 20px;
+  .info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 40vw;
   }
 
-  .videoPlayerContainer video {
-    max-height: 50vh;
+  .poster {
+    width: 116px;
   }
 
-  .movieTitle {
-    font-size: 32px;
-  }
-}
-
-/* Fullscreen mode enhancements */
-.videoPlayerContainer video:fullscreen {
-  object-fit: contain;
-  max-height: none;
-}
-
-/* Remove existing moviePlayerContainer as it's redundant */
-.moviePlayerContainer {
-  display: none;
-}
-.subtitlesLoading {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background-color: rgba(0, 0, 0, 0.7);
-  color: white;
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-/* Title container with favorite button */
-.titleContainer {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-}
-
-.movieTitle {
-  margin: 0;
-  flex: 1;
-}
-
-/* Favorite Button - Simplified */
-.favoriteButton {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  width: 45px;
-  height: 45px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 1.4rem;
-}
-
-.favoriteButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-  transform: scale(1.05);
-}
-
-.favoriteButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* Favorited state - Simple red */
-.favorited {
-  background: #dc3545;
-  border-color: #dc3545;
-  color: white;
-}
-
-.favorited:hover:not(:disabled) {
-  background: #c82333;
-  border-color: #c82333;
-}
-
-/* Simple heart icon */
-.heartIcon {
-  display: inline-block;
-}
-
-/* Simple loading icon */
-.loadingIcon {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .titleContainer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .playing .info {
+    padding-top: 24px;
   }
 
-  .favoriteButton {
-    align-self: flex-end;
-    width: 40px;
-    height: 40px;
-    font-size: 1.2rem;
-  }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .favoriteButton,
-  .heartIcon {
-    transition: none;
-    animation: none;
+  .playing .poster {
+    display: none;
   }
 
-  .favoriteButton:hover {
-    transform: none;
-  }
-}
-.favoriteButton {
-  align-self: flex-end;
-  width: 45px;
-  height: 45px;
-  font-size: 1.3rem;
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .favoriteButton,
-  .heartIcon {
-    transition: none;
-    animation: none;
-  }
-
-  .favoriteButton:hover {
-    transform: none;
+  .actions :global(.btn) {
+    flex: 1;
   }
 }

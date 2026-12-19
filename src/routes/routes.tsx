@@ -75,7 +75,7 @@ export const routes: AppRoute[] = [
   {
     path: "/movie/:movieId",
     element: (
-      <Layout>
+      <Layout fullBleed>
         <MovieDetails />
       </Layout>
     ),
