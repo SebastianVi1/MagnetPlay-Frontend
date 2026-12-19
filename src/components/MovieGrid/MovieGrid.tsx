@@ -1,8 +1,8 @@
 import MovieCard, { MovieCardSkeleton } from "../movieCard/MovieCard";
-import type { MovieModel } from "../../models/movieModel";
+import type { TitleModel } from "../../models/titleModel";
 import styles from "./MovieGrid.module.css";
 
-export default function MovieGrid({ movies }: { movies: MovieModel[] }) {
+export default function MovieGrid({ movies }: { movies: TitleModel[] }) {
   return (
     <ul className={styles.grid}>
       {movies.map((movie) => (

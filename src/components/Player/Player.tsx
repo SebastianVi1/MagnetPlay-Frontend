@@ -5,10 +5,16 @@ import styles from "./Player.module.css";
 interface PlayerProps {
   src: string;
   title: string;
+  kind?: "movie" | "episode";
   onClose: () => void;
 }
 
-export default function Player({ src, title, onClose }: PlayerProps) {
+export default function Player({
+  src,
+  title,
+  kind = "movie",
+  onClose,
+}: PlayerProps) {
   const [status, setStatus] = useState<"waiting" | "ready" | "failed">(
     "waiting"
   );
@@ -49,14 +55,14 @@ export default function Player({ src, title, onClose }: PlayerProps) {
       {status === "waiting" && (
         <div className={styles.overlay} role="status">
           <span className={styles.spinner} />
-          <strong>Loading the movie</strong>
+          <strong>Loading the {kind}</strong>
           <p>This can take a minute if few people are sharing it.</p>
         </div>
       )}
 
       {status === "failed" && (
         <div className={`${styles.overlay} ${styles.failed}`} role="alert">
-          <strong>This movie couldn't be played</strong>
+          <strong>This {kind} couldn't be played</strong>
           <p>
             Nobody may be sharing it right now, or your browser can't play its
             video format.

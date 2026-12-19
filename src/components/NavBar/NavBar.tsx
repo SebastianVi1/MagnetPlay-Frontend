@@ -6,6 +6,7 @@ import styles from "./NavBar.module.css";
 
 const links = [
   { to: "/", label: "Home", icon: "home" },
+  { to: "/tv", label: "TV shows", icon: "tv" },
   { to: "/search", label: "Search", icon: "search" },
   { to: "/favorites", label: "Favorites", icon: "heart" },
 ] as const;

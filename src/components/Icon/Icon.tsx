@@ -7,6 +7,12 @@ const paths = {
     </>
   ),
   home: <path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4z" />,
+  tv: (
+    <>
+      <path d="M3.5 5h17v11.5h-17z" />
+      <path d="M8.5 20.5h7" />
+    </>
+  ),
   heart: (
     <path d="M12 20S3.5 15 3.5 9.2A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.4C20.5 15 12 20 12 20z" />
   ),
@@ -19,6 +25,7 @@ const paths = {
   ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
   previous: <path d="m14.5 5-7 7 7 7" />,
+  down: <path d="m5 9.5 7 7 7-7" />,
   next: <path d="m9.5 5 7 7-7 7" />,
   user: (
     <>

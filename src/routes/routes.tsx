@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import Layout from "../components/Layout/Layout";
 import About from "../pages/about/About";
 import Home from "../pages/home/Home";
+import TvShowDetails from "../pages/tv/TvShowDetails";
+import TvShows from "../pages/tv/TvShows";
 import Login from "../pages/login/Login";
 
 import type { ReactNode } from "react";
@@ -29,6 +31,26 @@ export const routes: AppRoute[] = [
       </Layout>
     ),
     title: "Home",
+  },
+  {
+    path: "/tv",
+    element: (
+      <Layout fullBleed>
+        <TvShows />
+      </Layout>
+    ),
+    title: "TV shows",
+  },
+  {
+    path: "/tv/:showId",
+    element: (
+      <Layout fullBleed>
+        <RequireAuth>
+          <TvShowDetails />
+        </RequireAuth>
+      </Layout>
+    ),
+    title: "Details",
   },
   {
     path: "/login",

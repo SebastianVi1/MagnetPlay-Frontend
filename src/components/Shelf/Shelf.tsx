@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon";
 import MovieCard, { MovieCardSkeleton } from "../movieCard/MovieCard";
-import type { MovieModel } from "../../models/movieModel";
+import type { TitleModel } from "../../models/titleModel";
 import styles from "./Shelf.module.css";
 
 interface ShelfProps {
   title: string;
-  movies: MovieModel[];
+  movies: TitleModel[];
   loading?: boolean;
 }
 

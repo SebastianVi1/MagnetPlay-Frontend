@@ -5,7 +5,7 @@
 .field {
   position: relative;
   max-width: 720px;
-  margin-bottom: 36px;
+  margin-bottom: 12px;
 }
 
 .field > svg {
@@ -54,6 +54,33 @@
   color: var(--text);
 }
 
+.kinds {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.kinds button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: color 140ms var(--ease);
+}
+
+.kinds button:hover {
+  color: var(--text);
+}
+
+.kinds button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 .page > h2 {
   margin-bottom: 20px;
 }
@@ -63,7 +90,7 @@
     padding-top: 16px;
   }
 
-  .field {
+  .kinds {
     margin-bottom: 24px;
   }
 }

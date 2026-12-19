@@ -4,7 +4,7 @@ import { movieCache } from "../utils/cache";
 
 const apiBase = import.meta.env.DEV ? "" : import.meta.env.VITE_API_URL ?? "";
 
-function apiPath(path: string) {
+export function apiPath(path: string) {
   // path expected to start with /api
   if (import.meta.env.DEV) return path;
   return apiBase.endsWith("/")

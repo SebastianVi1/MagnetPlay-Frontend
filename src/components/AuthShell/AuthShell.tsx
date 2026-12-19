@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BrandMark } from "../Icon/Icon";
-import { useMovies } from "../../hooks/useMovies";
+import { useMovies } from "../../hooks/useTitles";
 import styles from "./AuthShell.module.css";
 
 interface AuthShellProps {
@@ -26,7 +26,7 @@ export default function AuthShell({
   children,
   footer,
 }: AuthShellProps) {
-  const { movies } = useMovies("all");
+  const { titles: movies } = useMovies("all");
   const posters = movies.filter((movie) => movie.tmdbPosterUrl).slice(0, 16);
 
   return (

@@ -56,11 +56,21 @@
   overflow-wrap: anywhere;
 }
 
+.nowPlaying {
+  margin-top: 12px;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 26px;
+}
+
+.actions:empty {
+  display: none;
 }
 
 .favorite[aria-pressed="true"] svg {
