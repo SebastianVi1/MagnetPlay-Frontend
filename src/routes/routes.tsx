@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import Register from "../pages/register/Register";
 import Favorites from "../pages/favorites/Favorites";
 import MovieDetails from "../components/movie_details/MovieDetails";
+import RequireAuth from "../components/RequireAuth/RequireAuth";
 import { Search } from "../components/Search/Search";
 
 export interface AppRoute {
@@ -49,7 +50,9 @@ export const routes: AppRoute[] = [
     path: "/favorites",
     element: (
       <Layout>
-        <Favorites />
+        <RequireAuth>
+          <Favorites />
+        </RequireAuth>
       </Layout>
     ),
     title: "Favorites",
@@ -58,7 +61,9 @@ export const routes: AppRoute[] = [
     path: "/search",
     element: (
       <Layout>
-        <Search />
+        <RequireAuth>
+          <Search />
+        </RequireAuth>
       </Layout>
     ),
     title: "Search",
@@ -76,7 +81,9 @@ export const routes: AppRoute[] = [
     path: "/movie/:movieId",
     element: (
       <Layout fullBleed>
-        <MovieDetails />
+        <RequireAuth>
+          <MovieDetails />
+        </RequireAuth>
       </Layout>
     ),
     title: "Details",
