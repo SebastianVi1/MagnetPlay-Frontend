@@ -1,155 +1,124 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import styles from "./Search.module.css";
-import MovieCard from "../movieCard/MovieCard";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { searchMovies } from "../../service/MovieService";
 import type { MovieModel } from "../../models/movieModel";
 import { useDebounce } from "../../hooks/useDebounce";
+import Icon from "../Icon/Icon";
+import MovieGrid, { MovieGridSkeleton } from "../MovieGrid/MovieGrid";
+import Notice from "../Notice/Notice";
+import styles from "./Search.module.css";
+
+type Status = "idle" | "loading" | "ready" | "error";
 
 export function Search() {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [term, setTerm] = useState(params.get("q") ?? "");
   const [movies, setMovies] = useState<MovieModel[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [status, setStatus] = useState<Status>(term.trim() ? "loading" : "idle");
+  const [attempt, setAttempt] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const query = useDebounce(term, 700).trim();
 
-  // Debounce search term to avoid too many API calls
-  const debouncedSearchTerm = useDebounce(searchTerm, 700);
-
-  // Search function using axios
-  const searchMovies = async (query: string): Promise<MovieModel[]> => {
-    try {
-      const response = await axios.get<MovieModel[]>(`/api/movies/search`, {
-        params: { name: query },
-        timeout: 10000, // 10 second timeout
-      });
-      return response.data;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        throw new Error(`Search failed: ${error.message}`);
-      }
-      throw new Error("Search failed");
-    }
-  };
-
-  // Effect to search when debounced term changes
+  // Keep the search in the address, so Back from a movie returns to it.
   useEffect(() => {
-    if (!debouncedSearchTerm.trim()) {
-      setMovies([]);
-      setHasSearched(false);
+    setParams(query ? { q: query } : {}, { replace: true });
+  }, [query, setParams]);
+
+  useEffect(() => {
+    if (!query) {
+      setStatus("idle");
       return;
     }
-
     let cancelled = false;
-
-    const performSearch = async () => {
-      setIsLoading(true);
-      setHasSearched(true);
-
-      try {
-        const results = await searchMovies(debouncedSearchTerm);
-        console.log("Search results:", results);
-
-        if (!cancelled) {
-          if (Array.isArray(results)) {
-            setMovies(results);
-          } else {
-            console.error("Search results is not an array:", results);
-            setMovies([]);
-          }
-          setIsLoading(false);
-        }
-      } catch (error) {
+    setStatus("loading");
+    searchMovies(query)
+      .then((found) => {
+        if (cancelled) return;
+        setMovies(found);
+        setStatus("ready");
+      })
+      .catch((error) => {
         console.error("Search error:", error);
-        if (!cancelled) {
-          setMovies([]);
-          setIsLoading(false);
-        }
-      }
-    };
-
-    performSearch();
-
+        if (!cancelled) setStatus("error");
+      });
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearchTerm]);
+  }, [query, attempt]);
 
-  const handleClear = () => {
-    setSearchTerm("");
-    setMovies([]);
-    setHasSearched(false);
+  const clear = () => {
+    setTerm("");
+    input.current?.focus();
   };
 
-  const showResults = hasSearched && !isLoading;
-  const showNoResults = showResults && movies.length === 0;
-
   return (
-    <div className={styles.mainContainer}>
-      {/* Search Bar */}
-      <div className={styles.searchContainer}>
-        <div className={styles.searchIcon}>🔍</div>
+    <div className={styles.page}>
+      <h1 className="visually-hidden">Search</h1>
+      <div className={styles.field} role="search">
+        <Icon name="search" size={24} />
         <input
+          ref={input}
           type="text"
-          className={styles.searchBar}
-          placeholder="Search for movies..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          inputMode="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoFocus
+          aria-label="Movie title"
+          placeholder="Search by title"
+          value={term}
+          onChange={(event) => setTerm(event.target.value)}
         />
-        {searchTerm && (
+        {term && (
           <button
-            className={styles.clearButton}
-            onClick={handleClear}
+            type="button"
+            className={styles.clear}
             aria-label="Clear search"
+            onClick={clear}
           >
-            ✕
+            <Icon name="close" />
           </button>
         )}
       </div>
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className={styles.loadingState}>
-          <div className={styles.loadingSpinner}></div>
-          <p>Searching for "{debouncedSearchTerm}"...</p>
-        </div>
+      {status === "idle" && (
+        <Notice title="What do you want to watch?">
+          Type a movie title. Results appear as you type.
+        </Notice>
       )}
 
-      {/* No Search Yet */}
-      {!hasSearched && !isLoading && (
-        <div className={styles.emptyState}>
-          <p>Start typing to search for movies</p>
-          <p className={styles.searchTip}>
-            Try searching for titles, genres, or actors
+      {status === "loading" && (
+        <>
+          <p className="visually-hidden" role="status">
+            Searching for {query}
           </p>
-        </div>
+          <MovieGridSkeleton count={7} />
+        </>
       )}
 
-      {/* No Results */}
-      {showNoResults && (
-        <div className={styles.noResults}>
-          <p>No movies found for "{debouncedSearchTerm}"</p>
-          <p className={styles.searchTip}>
-            Try different keywords or check your spelling
-          </p>
-        </div>
+      {status === "error" && (
+        <Notice
+          title="The search didn't finish"
+          action={
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setAttempt((count) => count + 1)}
+            >
+              Try again
+            </button>
+          }
+        >
+          The sources we search may be slow or unavailable.
+        </Notice>
       )}
 
-      {/* Results */}
-      {showResults && Array.isArray(movies) && movies.length > 0 && (
-        <div className={styles.resultsContainer}>
-          <ul className={styles.resultsGrid}>
-            {movies.map((movie, index) => (
-              <div key={movie.id}>
-                <div
-                  className={styles.movieItem}
-                  style={{ animationDelay: `${index * 0.05}s` }}
-                >
-                  <MovieCard movie={movie} />
-                </div>
-              </div>
-            ))}
-          </ul>
-        </div>
+      {status === "ready" && movies.length === 0 && (
+        <Notice title={`Nothing found for “${query}”`}>
+          Check the spelling, or try fewer words from the title.
+        </Notice>
       )}
+
+      {status === "ready" && movies.length > 0 && <MovieGrid movies={movies} />}
     </div>
   );
 }

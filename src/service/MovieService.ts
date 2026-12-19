@@ -35,6 +35,16 @@ export async function getFavoriteMovies(userId: number) {
   }
 }
 
+export async function searchMovies(name: string): Promise<MovieModel[]> {
+  const response = await axios.get<MovieModel[]>(apiPath("/api/movies/search"), {
+    params: { name },
+  });
+  if (!Array.isArray(response.data)) {
+    throw new Error("Unexpected search response");
+  }
+  return response.data;
+}
+
 export const loadMoviesByCategory = async (category: string) => {
   const cacheKey = `movies_${category}`;
 
