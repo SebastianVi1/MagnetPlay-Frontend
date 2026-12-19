@@ -35,6 +35,10 @@ export async function getFavoriteMovies(userId: number) {
   }
 }
 
+export function getCachedMovies(category: string): MovieModel[] | null {
+  return movieCache.get<MovieModel[]>(`movies_${category}`);
+}
+
 export async function searchMovies(name: string): Promise<MovieModel[]> {
   const response = await axios.get<MovieModel[]>(apiPath("/api/movies/search"), {
     params: { name },
@@ -45,11 +49,13 @@ export async function searchMovies(name: string): Promise<MovieModel[]> {
   return response.data;
 }
 
-export const loadMoviesByCategory = async (category: string) => {
+export const loadMoviesByCategory = async (
+  category: string
+): Promise<MovieModel[]> => {
   const cacheKey = `movies_${category}`;
 
   // Check cache first
-  const cachedData = movieCache.get(cacheKey);
+  const cachedData = movieCache.get<MovieModel[]>(cacheKey);
   if (cachedData) {
     console.log(`📦 Using cached data for ${category}`);
     return cachedData;
