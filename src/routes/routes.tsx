@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Layout from "../components/Layout/Layout";
 import About from "../pages/about/About";
 import Home from "../pages/home/Home";
@@ -8,6 +9,7 @@ import Register from "../pages/register/Register";
 import Favorites from "../pages/favorites/Favorites";
 import MovieDetails from "../components/movie_details/MovieDetails";
 import RequireAuth from "../components/RequireAuth/RequireAuth";
+import Notice from "../components/Notice/Notice";
 import { Search } from "../components/Search/Search";
 
 export interface AppRoute {
@@ -87,6 +89,26 @@ export const routes: AppRoute[] = [
       </Layout>
     ),
     title: "Details",
+  },
+  {
+    path: "*",
+    element: (
+      <Layout>
+        <div style={{ padding: "40px var(--gutter)" }}>
+          <Notice
+            title="There's no page here"
+            action={
+              <Link to="/" className="btn btn-primary">
+                Go to Home
+              </Link>
+            }
+          >
+            The link may be wrong or out of date.
+          </Notice>
+        </div>
+      </Layout>
+    ),
+    title: "Not found",
   },
 ];
 
