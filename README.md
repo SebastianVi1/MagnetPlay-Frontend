@@ -36,6 +36,7 @@ _Personal movie collection with easy management_
 ### Core Functionality
 
 - **Movie Browsing**: Browse movies by categories (Recent, Trending, All)
+- **TV Shows**: Browse shows, choose a season and play its episodes
 - **Advanced Search**: Real-time search with debouncing for optimal performance
 - **Video Streaming**: Built-in video player with subtitle support
 - **Favorites System**: Add/remove movies to personal favorites collection

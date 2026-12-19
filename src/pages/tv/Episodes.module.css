@@ -1,0 +1,207 @@
+.episodes {
+  padding: 56px var(--gutter) 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  margin-bottom: 14px;
+}
+
+.season {
+  position: relative;
+}
+
+.season select {
+  min-height: 44px;
+  padding: 0 42px 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+
+.season svg {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  pointer-events: none;
+}
+
+/* Ruled like the list of trending titles. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  column-gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pictures {
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+}
+
+.episode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  transition: color 140ms var(--ease);
+}
+
+.episode > svg {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--text-muted);
+  transition: color 140ms var(--ease);
+}
+
+.still {
+  position: relative;
+  grid-row: span 2;
+  width: 144px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Keeps dark stills from dissolving into the page, like the posters. */
+.still::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  transition: box-shadow 140ms var(--ease);
+}
+
+.play {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: rgb(15 17 21 / 0.8);
+  color: var(--text);
+}
+
+.name {
+  align-self: end;
+  font-size: 1.375rem;
+  font-stretch: 72%;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.meta {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.episode[aria-current],
+.episode[aria-current] svg {
+  color: var(--accent);
+}
+
+.episode[aria-current] .still::after {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+@media (hover: hover) {
+  .season select:hover {
+    background: var(--border);
+  }
+
+  .episode:hover,
+  .episode:hover svg {
+    color: var(--accent);
+  }
+
+  .episode:hover .still::after {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+}
+
+/* As tall as an episode, so the list doesn't move when it arrives. */
+.skeleton {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 108px;
+  border-top: 1px solid var(--border);
+}
+
+.skeleton::before,
+.skeleton::after {
+  content: "";
+  width: 144px;
+  height: 81px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton::after {
+  width: 35%;
+  height: 14px;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 720px) {
+  .episodes {
+    padding-top: 40px;
+  }
+
+  .header {
+    justify-content: space-between;
+  }
+
+  .still {
+    width: 128px;
+  }
+
+  .skeleton {
+    height: 99px;
+  }
+
+  .skeleton::before {
+    width: 128px;
+    height: 72px;
+  }
+}

@@ -25,6 +25,7 @@ const paths = {
   ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
   previous: <path d="m14.5 5-7 7 7 7" />,
+  down: <path d="m5 9.5 7 7 7-7" />,
   next: <path d="m9.5 5 7 7-7 7" />,
   user: (
     <>
