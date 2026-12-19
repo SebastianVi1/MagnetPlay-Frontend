@@ -1,28 +1,40 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { searchMovies } from "../../service/MovieService";
-import type { MovieModel } from "../../models/movieModel";
+import { searchTvShows } from "../../service/TvShowService";
+import type { TitleModel } from "../../models/titleModel";
 import { useDebounce } from "../../hooks/useDebounce";
 import Icon from "../Icon/Icon";
 import MovieGrid, { MovieGridSkeleton } from "../MovieGrid/MovieGrid";
 import Notice from "../Notice/Notice";
 import styles from "./Search.module.css";
 
+const kinds = [
+  { value: "movies", label: "Movies", search: searchMovies },
+  { value: "tv", label: "TV shows", search: searchTvShows },
+] as const;
+
 type Status = "idle" | "loading" | "ready" | "error";
 
 export function Search() {
   const [params, setParams] = useSearchParams();
   const [term, setTerm] = useState(params.get("q") ?? "");
-  const [movies, setMovies] = useState<MovieModel[]>([]);
+  const [kind, setKind] = useState(
+    () => kinds.find(({ value }) => value === params.get("type")) ?? kinds[0]
+  );
+  const [titles, setTitles] = useState<TitleModel[]>([]);
   const [status, setStatus] = useState<Status>(term.trim() ? "loading" : "idle");
   const [attempt, setAttempt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const query = useDebounce(term, 700).trim();
 
-  // Keep the search in the address, so Back from a movie returns to it.
+  // Keep the search in the address, so Back from a title returns to it.
   useEffect(() => {
-    setParams(query ? { q: query } : {}, { replace: true });
-  }, [query, setParams]);
+    const next = new URLSearchParams();
+    if (query) next.set("q", query);
+    if (kind.value === "tv") next.set("type", kind.value);
+    setParams(next, { replace: true });
+  }, [query, kind, setParams]);
 
   useEffect(() => {
     if (!query) {
@@ -31,10 +43,11 @@ export function Search() {
     }
     let cancelled = false;
     setStatus("loading");
-    searchMovies(query)
+    kind
+      .search(query)
       .then((found) => {
         if (cancelled) return;
-        setMovies(found);
+        setTitles(found);
         setStatus("ready");
       })
       .catch((error) => {
@@ -44,7 +57,7 @@ export function Search() {
     return () => {
       cancelled = true;
     };
-  }, [query, attempt]);
+  }, [query, kind, attempt]);
 
   const clear = () => {
     setTerm("");
@@ -63,7 +76,7 @@ export function Search() {
           enterKeyHint="search"
           autoComplete="off"
           autoFocus
-          aria-label="Movie title"
+          aria-label="Title"
           placeholder="Search by title"
           value={term}
           onChange={(event) => setTerm(event.target.value)}
@@ -80,9 +93,23 @@ export function Search() {
         )}
       </div>
 
+      <div className={styles.kinds} role="group" aria-label="Search in">
+        {kinds.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={option === kind}
+            onClick={() => setKind(option)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
       {status === "idle" && (
         <Notice title="What do you want to watch?">
-          Type a movie title. Results appear as you type.
+          Type a {kind.value === "tv" ? "TV show" : "movie"} title. Results appear
+          as you type.
         </Notice>
       )}
 
@@ -112,13 +139,13 @@ export function Search() {
         </Notice>
       )}
 
-      {status === "ready" && movies.length === 0 && (
+      {status === "ready" && titles.length === 0 && (
         <Notice title={`Nothing found for “${query}”`}>
           Check the spelling, or try fewer words from the title.
         </Notice>
       )}
 
-      {status === "ready" && movies.length > 0 && <MovieGrid movies={movies} />}
+      {status === "ready" && titles.length > 0 && <MovieGrid movies={titles} />}
     </div>
   );
 }
