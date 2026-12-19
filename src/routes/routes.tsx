@@ -15,14 +15,13 @@ export interface AppRoute {
   title?: string;
   requiresAuth?: boolean;
   showNav?: boolean;
-  showSidebar?: boolean;
 }
 
 export const routes: AppRoute[] = [
   {
     path: "/",
     element: (
-      <Layout showNav={true} showSidebar={true}>
+      <Layout>
         <Home />
       </Layout>
     ),
@@ -31,7 +30,7 @@ export const routes: AppRoute[] = [
   {
     path: "/login",
     element: (
-      <Layout showNav={false} showSidebar={false}>
+      <Layout showNav={false}>
         <Login />
       </Layout>
     ),
@@ -40,7 +39,7 @@ export const routes: AppRoute[] = [
   {
     path: "/register",
     element: (
-      <Layout showNav={false} showSidebar={false}>
+      <Layout showNav={false}>
         <Register></Register>
       </Layout>
     ),
@@ -49,7 +48,7 @@ export const routes: AppRoute[] = [
   {
     path: "/favorites",
     element: (
-      <Layout showNav={true} showSidebar={true}>
+      <Layout>
         <Favorites />
       </Layout>
     ),
@@ -58,7 +57,7 @@ export const routes: AppRoute[] = [
   {
     path: "/search",
     element: (
-      <Layout showNav={true} showSidebar={true}>
+      <Layout>
         <Search />
       </Layout>
     ),
@@ -67,7 +66,7 @@ export const routes: AppRoute[] = [
   {
     path: "/about",
     element: (
-      <Layout showNav={true} showSidebar={false}>
+      <Layout>
         <About />
       </Layout>
     ),
@@ -76,7 +75,7 @@ export const routes: AppRoute[] = [
   {
     path: "/movie/:movieId",
     element: (
-      <Layout showNav={true} showSidebar={false}>
+      <Layout>
         <MovieDetails />
       </Layout>
     ),
