@@ -41,7 +41,7 @@ export const routes: AppRoute[] = [
     path: "/register",
     element: (
       <Layout showNav={false}>
-        <Register></Register>
+        <Register />
       </Layout>
     ),
     title: "Register",
