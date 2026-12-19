@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../Icon/Icon";
-import type { MovieModel } from "../../models/movieModel";
+import type { TitleModel } from "../../models/titleModel";
 import {
+  detailsPath,
   displayTitle,
   formatRating,
   posterSources,
@@ -11,7 +12,7 @@ import {
 import styles from "./Movie.module.css";
 
 /** Poster that falls back to the torrent site's image, then to the title. */
-export function Poster({ movie }: { movie: MovieModel }) {
+export function Poster({ movie }: { movie: TitleModel }) {
   const [failed, setFailed] = useState(0);
   const src = posterSources(movie)[failed];
 
@@ -33,12 +34,12 @@ export function Poster({ movie }: { movie: MovieModel }) {
   );
 }
 
-export default function MovieCard({ movie }: { movie: MovieModel }) {
+export default function MovieCard({ movie }: { movie: TitleModel }) {
   const year = releaseYear(movie);
   const rating = formatRating(movie.tmdbRating);
 
   return (
-    <Link to={`/movie/${movie.id}`} className={styles.card}>
+    <Link to={detailsPath(movie)} className={styles.card}>
       <Poster movie={movie} />
       <h3 className={styles.title}>
         {displayTitle(movie)}
