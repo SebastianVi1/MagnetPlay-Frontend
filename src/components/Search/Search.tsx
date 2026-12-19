@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import axios from "axios";
 import styles from "./Search.module.css";
-import Movie from "../movieCard/MovieCard";
+import MovieCard from "../movieCard/MovieCard";
 import type { MovieModel } from "../../models/movieModel";
 import { useDebounce } from "../../hooks/useDebounce";
 
@@ -139,22 +138,14 @@ export function Search() {
         <div className={styles.resultsContainer}>
           <ul className={styles.resultsGrid}>
             {movies.map((movie, index) => (
-              <Link to={`/movie/${movie.id}`} key={movie.id}>
+              <div key={movie.id}>
                 <div
                   className={styles.movieItem}
                   style={{ animationDelay: `${index * 0.05}s` }}
                 >
-                  <Movie
-                    id={movie.id}
-                    title={movie.name}
-                    description={movie.description}
-                    posterUri={movie.posterUri}
-                    tmdbPosterUrl={movie.tmdbPosterUrl}
-                    tmdbRating={movie.tmdbRating}
-                    releaseDate={movie.releaseDate}
-                  />
+                  <MovieCard movie={movie} />
                 </div>
-              </Link>
+              </div>
             ))}
           </ul>
         </div>

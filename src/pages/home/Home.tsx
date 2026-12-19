@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import styles from "./Home.module.css";
-import Movie from "../../components/movieCard/MovieCard";
-import { Link } from "react-router-dom";
+import MovieCard from "../../components/movieCard/MovieCard";
 import { loadMoviesByCategory } from "../../service/MovieService";
 import type { MovieModel } from "../../models/movieModel";
 
@@ -101,17 +100,7 @@ function Home() {
                 className={styles.movieItem}
                 style={{ animationDelay: `${index * 0.1}s` }} /* Cada item 100ms después */
               >
-                <Link to={`movie/${movie.id}`}>
-                  <Movie
-                    id={movie.id}
-                    title={movie.name}
-                    description={movie.description}
-                    posterUri={movie.posterUri}
-                    tmdbPosterUrl={movie.tmdbPosterUrl}
-                    tmdbRating={movie.tmdbRating}
-                    releaseDate={movie.releaseDate}
-                  />
-                </Link>
+                <MovieCard movie={movie} />
               </div>
             ))}
           </ul>

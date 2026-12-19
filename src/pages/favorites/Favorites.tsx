@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import styles from "./Favorites.module.css";
 import { getFavoriteMovies } from "../../service/MovieService";
 import { useAuth } from "../../hooks/useAuth";
 import type { MovieModel } from "../../models/movieModel";
-import Movie from "../../components/movieCard/MovieCard";
+import MovieCard from "../../components/movieCard/MovieCard";
 
 function Favorites() {
   const { state, isAuthenticated } = useAuth();
@@ -71,22 +70,14 @@ function Favorites() {
         <h2>Your Favorite Movies</h2>
         <div className={styles.movieGrid}>
           {movieList.map((movie: MovieModel, index) => (
-            <Link to={`/movie/${movie.id}`} key={movie.id}>
+            <div key={movie.id}>
               <div
                 className={styles.movieItem}
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <Movie
-                  id={movie.id}
-                  title={movie.name}
-                  description={movie.description}
-                  posterUri={movie.posterUri}
-                  tmdbPosterUrl={movie.tmdbPosterUrl}
-                  tmdbRating={movie.tmdbRating}
-                  releaseDate={movie.releaseDate}
-                />
+                <MovieCard movie={movie} />
               </div>
-            </Link>
+            </div>
           ))}
         </div>
         <div className={styles.favoriteCount}>
