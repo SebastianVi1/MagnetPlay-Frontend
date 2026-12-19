@@ -18,16 +18,6 @@ function apiPath(path: string) {
     : `${apiBase}${path}`;
 }
 
-// Create a separate axios instance for validation calls to avoid interceptor loops
-const validationAxios = axios.create({
-  baseURL: import.meta.env.DEV ? "/api" : apiBase || "/api",
-  timeout: 10000,
-  headers: {
-    "Content-Type": "application/json",
-  },
-  withCredentials: false,
-});
-
 // Configure axios defaults for better debugging
 axios.defaults.timeout = 10000;
 axios.defaults.headers.common["Content-Type"] = "application/json";
