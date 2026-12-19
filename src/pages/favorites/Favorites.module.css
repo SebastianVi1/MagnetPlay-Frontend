@@ -1,75 +1,19 @@
-.moviesContainer {
-  margin: 30px auto;
-  padding: 0 16px;
-  display: flex;
-  flex-direction: column;
+.page {
+  padding: 40px var(--gutter) 0;
 }
 
-.moviesContainer h2 {
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 32px;
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 600;
+.page > h1 {
+  margin-bottom: 28px;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-stretch: 68%;
 }
 
-.movieGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.movieItem {
-  opacity: 0;
-  animation: fadeInUp 0.4s ease-out forwards;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
+@media (max-width: 720px) {
+  .page {
+    padding-top: 20px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.favoriteCount {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 1.1rem;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.emptyListContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 100px 20px;
-  text-align: center;
-}
-
-.emptyListContainer h1 {
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 16px;
-  font-size: 1.5rem;
-}
-
-.emptyListContainer p {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 1.1rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .movieItem {
-    animation: none;
-    opacity: 1;
+  .page > h1 {
+    margin-bottom: 20px;
   }
 }
