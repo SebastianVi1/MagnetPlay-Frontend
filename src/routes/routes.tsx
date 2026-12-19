@@ -21,7 +21,7 @@ export const routes: AppRoute[] = [
   {
     path: "/",
     element: (
-      <Layout>
+      <Layout fullBleed>
         <Home />
       </Layout>
     ),

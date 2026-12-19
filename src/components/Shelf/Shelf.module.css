@@ -1,0 +1,65 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin-bottom: 14px;
+  padding: 0 var(--gutter);
+}
+
+.arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  transition: background-color 140ms var(--ease);
+}
+
+.arrows button:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.row {
+  /* Contains the cards' visually hidden labels. */
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(124px, 14vw, 190px);
+  gap: 18px;
+  /* Room for the focus ring, which the scroll container would clip. */
+  margin-block: -6px;
+  padding: 6px var(--gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.row > * {
+  scroll-snap-align: start;
+}
+
+@media (hover: hover) {
+  .arrows button:hover:not(:disabled) {
+    background: var(--border);
+  }
+}
+
+@media (max-width: 720px) {
+  .arrows {
+    display: none;
+  }
+
+  .row {
+    gap: 12px;
+  }
+}
