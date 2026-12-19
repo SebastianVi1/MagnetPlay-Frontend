@@ -1,124 +1,66 @@
-import styles from "./Login.module.css";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import logo from "../../assets/bg-login.jpg";
-import Button from "react-bootstrap/Button";
-import googleLogo from "../../assets/google_logo.jpg";
+import { Link, useLocation } from "react-router-dom";
+import AuthShell, { Field } from "../../components/AuthShell/AuthShell";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function Login() {
+  const { signIn } = useAuth();
+  const location = useLocation();
+  const from: string | undefined = location.state?.from;
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
 
-  const { signIn, state } = useAuth();
-
-  // oauth2 google
-  const handleGoogleLoginClick = () => {
-    // TODO: implement oauth2
-    console.log("Google OAuth not implemented yet");
-  };
-
-  const handleOnClickLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-
-      await signIn({ username, password });
-      console.log("🔍 Login component - signIn completed successfully");
-    } catch (err: unknown) {
-      console.error("🔍 Login component - Error:", err);
-      const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "Invalid credentials. Please try again.";
-      setError(errorMessage);
+      await signIn({ username, password }, from);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "You weren't signed in. Try again."
+      );
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
-  const displayError = error || state.error;
-
   return (
-    <div className={styles.mainWrapper}>
-      <div className={styles.mainContainer}>
-        <div className={styles.formContainer}>
-          <h3>Welcome Back</h3>
-          <p>Enter to access all features</p>
-          <form onSubmit={handleOnClickLogin}>
-            <input
-              className={styles.input}
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username"
-              required
-            />
-            <input
-              className={styles.inputP}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              required
-            />
-
-            {/* TODO: add forgot password */}
-            <a
-              href=""
-              className={styles.forgotPassword}
-              style={{ display: "inline" }}
-            >
-              Forgot your Password?
-            </a>
-
-            {displayError && (
-              <p
-                style={{
-                  color: "red",
-                  padding: "0",
-                  margin: "0",
-                  alignSelf: "start",
-                  position: "relative",
-                  bottom: "10px",
-                }}
-              >
-                {displayError}
-              </p>
-            )}
-            <Button
-              variant="primary"
-              className={styles.buttonLogin}
-              type="submit"
-              disabled={loading || state.loading}
-            >
-              {loading || state.loading ? "Logging in..." : "Login"}
-            </Button>
-          </form>
-          <div className={styles.dividerContainer}>
-            <hr className={styles.hr} /> <p>Or, Login with</p>{" "}
-            <hr className={styles.hr}></hr>
-          </div>
-          <button
-            type="button"
-            className={styles.buttonGoogle}
-            onClick={handleGoogleLoginClick}
-          >
-            <img src={googleLogo} alt="Google logo" />
-            Continue with google
-          </button>
-          <p className={styles.registerP}>Don't have an accont ?</p>
-          <Link to={"/register"}>Register here</Link>
-        </div>
-        <div className={styles.imageContainer}>
-          <img src={logo} alt="Logo image" />
-        </div>
-      </div>
-    </div>
+    <AuthShell
+      title="Sign in"
+      intro={
+        from
+          ? "Sign in to continue."
+          : "Watch, search and keep your favorites."
+      }
+      error={error}
+      submitLabel={busy ? "Signing in…" : "Sign in"}
+      busy={busy}
+      onSubmit={submit}
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/register" state={location.state}>
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <Field
+        label="Username"
+        autoComplete="username"
+        autoCapitalize="none"
+        value={username}
+        onChange={(event) => setUsername(event.target.value)}
+      />
+      <Field
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+    </AuthShell>
   );
 }

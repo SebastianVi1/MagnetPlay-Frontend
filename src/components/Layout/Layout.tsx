@@ -1,25 +1,23 @@
+import type { ReactNode } from "react";
 import NavBar from "../NavBar/NavBar";
-import SideBar from "../SideBar/SideBar";
 import styles from "./Layout.module.css";
 
 export interface LayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
   showNav?: boolean;
-  showSidebar?: boolean;
+  fullBleed?: boolean;
 }
 
 export default function Layout({
   children,
   showNav = true,
-  showSidebar = true,
+  fullBleed = false,
 }: LayoutProps) {
+  const variant = !showNav ? styles.bare : fullBleed ? styles.fullBleed : "";
   return (
-    <div className={styles.wrapper}>
+    <>
       {showNav && <NavBar />}
-      <div className={styles.content}>
-        {showSidebar && <SideBar />}
-        <main className={styles.main}>{children}</main>
-      </div>
-    </div>
+      <main className={`${styles.main} ${variant}`}>{children}</main>
+    </>
   );
 }

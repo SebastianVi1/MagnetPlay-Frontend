@@ -1,0 +1,11 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(168px, 28vw), 1fr));
+  gap: 28px 18px;
+}
+
+@media (max-width: 720px) {
+  .grid {
+    gap: 22px 12px;
+  }
+}

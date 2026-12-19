@@ -1,6 +1,5 @@
 import React, {
   createContext,
-  useEffect,
   useReducer,
   type ReactNode,
 } from "react";
@@ -43,45 +42,43 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 type AuthContextType = {
   state: AuthState;
   dispatch: React.Dispatch<AuthAction>;
-  signIn: (credentials: LoginCredentials) => Promise<void>;
+  signIn: (credentials: LoginCredentials, redirectTo?: string) => Promise<void>;
   signOut: () => void;
-  signUp: (credentials: RegisterCredentials) => Promise<void>;
+  signUp: (
+    credentials: RegisterCredentials,
+    redirectTo?: string
+  ) => Promise<void>;
   isAuthenticated: () => boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [state, dispatch] = useReducer(authReducer, initialAuthState);
-  const navigate = useNavigate();
-  // Load user from localStorage on initialization
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const userStr = localStorage.getItem("user");
-    
-    
-    if (token && userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        dispatch({
-          type: "LOGIN_SUCCESS",
-          payload: { user, token },
-        });
-      } catch (error) {
-        console.error("Error parsing user from localStorage:", error);
-        // Clear invalid data
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        localStorage.removeItem("refreshToken");
-      }
-    }
-  }, []);
+/** Read the saved session before the first render, so pages never flash signed out. */
+function restoreSession(initial: AuthState): AuthState {
+  const token = localStorage.getItem("token");
+  const userStr = localStorage.getItem("user");
+  if (!token || !userStr) return initial;
+  try {
+    return { ...initial, user: JSON.parse(userStr), token };
+  } catch (error) {
+    console.error("Error parsing user from localStorage:", error);
+    logoutUser();
+    return initial;
+  }
+}
 
+const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [state, dispatch] = useReducer(
+    authReducer,
+    initialAuthState,
+    restoreSession
+  );
+  const navigate = useNavigate();
   function isAuthenticated(): boolean {
     return !!(state.user && state.token);
   }
 
-  async function signIn(credentials: LoginCredentials) {
+  async function signIn(credentials: LoginCredentials, redirectTo = "/") {
     try {
       dispatch({ type: "LOGIN_START" });
 
@@ -100,7 +97,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
         type: "LOGIN_SUCCESS",
         payload: { user: normalizedUser, token },
       });
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "An unknown error occurred";
@@ -122,7 +119,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     navigate("/login");
   }
 
-  async function signUp(credentials: RegisterCredentials) {
+  async function signUp(credentials: RegisterCredentials, redirectTo = "/") {
     dispatch({ type: "LOGIN_START" });
     try {
       const response = await signUpUser(credentials); // { user, token, refreshToken }
@@ -142,7 +139,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
         type: "LOGIN_SUCCESS",
         payload: { user: normalizedUser, token },
       });
-      navigate("/");
+      navigate(redirectTo, { replace: true });
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Registration failed";

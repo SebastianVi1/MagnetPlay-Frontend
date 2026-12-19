@@ -1,195 +1,193 @@
 import { useEffect, useState } from "react";
-import styles from "./MovieDetails.module.css";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
 import {
   getMovieById,
   addToFavorites,
   removeFromFavorites,
   checkIfFavorite,
 } from "../../service/MovieService";
-import { useParams } from "react-router-dom";
 import type { MovieModel } from "../../models/movieModel";
 import { useAuth } from "../../hooks/useAuth";
-import placeholder from "../../assets/video-placeholder.jpg";
+import { backdropSrc, displayTitle } from "../../utils/movie";
+import BillingLine from "../BillingLine/BillingLine";
+import Icon from "../Icon/Icon";
+import { Poster } from "../movieCard/MovieCard";
+import Notice from "../Notice/Notice";
+import Player from "../Player/Player";
+import styles from "./MovieDetails.module.css";
 
-function formatRuntime(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h > 0 && m > 0) return `${h}h ${m}m`;
-  if (h > 0) return `${h}h`;
-  return `${m}m`;
-}
+const streamingUrl =
+  import.meta.env.VITE_STREAMING_URL ?? "http://streaming-api:3000";
 
-function MovieDetails() {
+export default function MovieDetails() {
   const { movieId } = useParams<{ movieId: string }>();
-  const { state, isAuthenticated } = useAuth();
+  const { state } = useAuth();
+  const userId = state.user?.id;
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [movie, setMovie] = useState<MovieModel | null>(null);
-  const [videoUrl, setVideoUrl] = useState<string>("");
-  const [isFavorite, setIsFavorite] = useState<boolean>(false);
-  const [isLoadingFavorite, setIsLoadingFavorite] = useState<boolean>(false);
-  const uriStream =
-    import.meta.env.VITE_STREAMING_URL ?? "http://streaming-api:3000";
+  const [problem, setProblem] = useState<"missing" | "failed" | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [playing, setPlaying] = useState(location.state?.play === true);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [savingFavorite, setSavingFavorite] = useState(false);
+  const [favoriteError, setFavoriteError] = useState(false);
+
+  // Play was asked for once; reloading the page shouldn't start the stream.
+  useEffect(() => {
+    if (location.state?.play) navigate(".", { replace: true, state: null });
+  }, [location.state, navigate]);
 
   useEffect(() => {
-    if (movieId) {
-      getMovieById(Number.parseFloat(movieId))
-        .then((res: MovieModel) => {
-          setMovie(res);
-          setVideoUrl(
-            `${uriStream}/api/torrent/${encodeURIComponent(res.magnetUri)}`
-          );
+    let cancelled = false;
+    setProblem(null);
 
-          if (isAuthenticated() && state.user?.id) {
-            checkIfFavorite(state.user.id, res.id)
-              .then(setIsFavorite)
-              .catch(console.error);
-          }
-        })
-        .catch((err) => {
-          console.log(err);
-        });
-    }
-  }, [movieId, isAuthenticated, state.user?.id, uriStream]);
+    getMovieById(Number(movieId))
+      .then((found) => {
+        if (!cancelled) setMovie(found);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        const missing =
+          axios.isAxiosError(error) && error.response?.status === 404;
+        setProblem(missing ? "missing" : "failed");
+      });
 
-  const handleFavoriteToggle = async () => {
-    if (!isAuthenticated() || !state.user?.id || !movie) {
-      alert("Please log in to add favorites");
-      return;
+    if (userId) {
+      checkIfFavorite(userId, Number(movieId)).then((favorite) => {
+        if (!cancelled) setIsFavorite(favorite);
+      });
     }
 
-    setIsLoadingFavorite(true);
+    return () => {
+      cancelled = true;
+    };
+  }, [movieId, userId, attempt]);
 
+  const toggleFavorite = async () => {
+    if (!userId || !movie) return;
+    setSavingFavorite(true);
+    setFavoriteError(false);
     try {
-      if (isFavorite) {
-        await removeFromFavorites(state.user.id, movie.id);
-        setIsFavorite(false);
-      } else {
-        await addToFavorites(state.user.id, movie.id);
-        setIsFavorite(true);
-      }
-    } catch (error) {
-      console.error("Error toggling favorite:", error);
-      alert("Failed to update favorites. Please try again.");
+      if (isFavorite) await removeFromFavorites(userId, movie.id);
+      else await addToFavorites(userId, movie.id);
+      setIsFavorite(!isFavorite);
+    } catch {
+      setFavoriteError(true);
     } finally {
-      setIsLoadingFavorite(false);
+      setSavingFavorite(false);
     }
   };
 
-  if (!movie) {
+  if (problem) {
     return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-        <p>Loading Movie...</p>
+      <div className={styles.status}>
+        {problem === "missing" ? (
+          <Notice
+            title="This movie isn't in the catalogue"
+            action={
+              <Link to="/" className="btn btn-primary">
+                Go to Home
+              </Link>
+            }
+          >
+            It may have been removed, or the link may be wrong.
+          </Notice>
+        ) : (
+          <Notice
+            title="This movie couldn't be loaded"
+            action={
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setAttempt((count) => count + 1)}
+              >
+                Try again
+              </button>
+            }
+          >
+            The server didn't respond. Check your connection, then try again.
+          </Notice>
+        )}
       </div>
     );
   }
 
-  const backdropSrc = movie.tmdbBackdropUrl ?? movie.screenshot?.[0];
-  const posterSrc = movie.tmdbPosterUrl ?? movie.posterUri;
+  if (!movie) {
+    return (
+      <div className={styles.status} role="status">
+        Loading movie…
+      </div>
+    );
+  }
+
+  const title = displayTitle(movie);
+  const backdrop = backdropSrc(movie);
   const overview = movie.tmdbOverview ?? movie.description;
-  const year = movie.releaseDate
-    ? movie.releaseDate.slice(0, 4)
-    : null;
-  const rating = movie.tmdbRating;
 
   return (
-    <div className={styles.mainWrapper}>
-      <div className={styles.mainContent}>
-        <div className={styles.backgroundImage}>
-          {backdropSrc && (
-            <img src={backdropSrc} alt="Background" />
-          )}
+    <article className={`${styles.page} ${playing ? styles.playing : ""}`}>
+      {playing ? (
+        <Player
+          src={`${streamingUrl}/api/torrent/${encodeURIComponent(
+            movie.magnetUri
+          )}`}
+          title={title}
+          onClose={() => setPlaying(false)}
+        />
+      ) : (
+        <div className={styles.art} aria-hidden="true">
+          {backdrop && <img src={backdrop} alt="" />}
         </div>
-        <div className={styles.movieContent}>
-          <div className={styles.moviePoster}>
-            <img
-              src={posterSrc}
-              alt={movie.name}
-              onError={(e) => {
-                const target = e.currentTarget;
-                if (movie.tmdbPosterUrl && target.src !== movie.posterUri) {
-                  target.src = movie.posterUri;
-                }
-              }}
-            />
-          </div>
+      )}
 
-          <div className={styles.movieInfo}>
-            <div className={styles.titleContainer}>
-              <h1 className={styles.movieTitle}>{movie.name}</h1>
+      <div className={styles.info}>
+        <div className={styles.poster}>
+          <Poster key={movie.id} movie={movie} />
+        </div>
 
+        <div>
+          <h1 className={styles.title}>{title}</h1>
+          <BillingLine movie={movie} />
+
+          <div className={styles.actions}>
+            {!playing && (
               <button
-                className={`${styles.favoriteButton} ${
-                  isFavorite ? styles.favorited : ""
-                }`}
-                onClick={handleFavoriteToggle}
-                disabled={isLoadingFavorite || !isAuthenticated()}
-                title={
-                  isFavorite ? "Remove from favorites" : "Add to favorites"
-                }
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setPlaying(true);
+                  window.scrollTo(0, 0);
+                }}
               >
-                {isLoadingFavorite ? (
-                  <span className={styles.loadingIcon}>⏳</span>
-                ) : (
-                  <span className={styles.heartIcon}>
-                    {isFavorite ? "❤️" : "🤍"}
-                  </span>
-                )}
+                <Icon name="play" />
+                Play
               </button>
-            </div>
-
-            <div className={styles.metadataRow}>
-              {year && <span className={styles.movieYear}>{year}</span>}
-              {movie.runtime != null && movie.runtime > 0 && (
-                <span className={styles.movieDuration}>
-                  {formatRuntime(movie.runtime)}
-                </span>
-              )}
-              {rating != null && rating > 0 && (
-                <span className={styles.tmdbRating}>
-                  {"\u2B50"} {rating.toFixed(1)} / 10
-                </span>
-              )}
-            </div>
-
-            {movie.genres && movie.genres.length > 0 && (
-              <div className={styles.genresContainer}>
-                {movie.genres.map((genre, idx) => (
-                  <p key={idx}>{genre}</p>
-                ))}
-              </div>
             )}
-
-            <div className={styles.movieSynopsis}>
-              <p>{overview != null ? overview : "No description"}</p>
-            </div>
-
-            <div className={styles.videoPlayerContainer}>
-              <video
-                src={videoUrl}
-                controls
-                controlsList="nodownload"
-                playsInline
-                poster={placeholder}
-              >
-                <track
-                  label="English"
-                  kind="subtitles"
-                  srcLang="en"
-                  src="/api/subtitles/movie.en.vtt"
-                />
-                <track
-                  label="Spanish"
-                  kind="subtitles"
-                  srcLang="es"
-                  src="/api/subtitles/movie.es.vtt"
-                />
-              </video>
-            </div>
+            <button
+              type="button"
+              className={`btn btn-quiet ${styles.favorite}`}
+              aria-pressed={isFavorite}
+              disabled={savingFavorite}
+              onClick={toggleFavorite}
+            >
+              <Icon name="heart" filled={isFavorite} />
+              Favorite
+            </button>
           </div>
+          {favoriteError && (
+            <p className={styles.error} role="alert">
+              Your favorites weren't updated. Try again.
+            </p>
+          )}
+
+          <p className={styles.overview}>
+            {overview || "There's no description for this movie."}
+          </p>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
-
-export default MovieDetails;

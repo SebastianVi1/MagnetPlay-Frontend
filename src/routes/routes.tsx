@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import Layout from "../components/Layout/Layout";
 import About from "../pages/about/About";
 import Home from "../pages/home/Home";
@@ -7,6 +8,8 @@ import type { ReactNode } from "react";
 import Register from "../pages/register/Register";
 import Favorites from "../pages/favorites/Favorites";
 import MovieDetails from "../components/movie_details/MovieDetails";
+import RequireAuth from "../components/RequireAuth/RequireAuth";
+import Notice from "../components/Notice/Notice";
 import { Search } from "../components/Search/Search";
 
 export interface AppRoute {
@@ -15,14 +18,13 @@ export interface AppRoute {
   title?: string;
   requiresAuth?: boolean;
   showNav?: boolean;
-  showSidebar?: boolean;
 }
 
 export const routes: AppRoute[] = [
   {
     path: "/",
     element: (
-      <Layout showNav={true} showSidebar={true}>
+      <Layout fullBleed>
         <Home />
       </Layout>
     ),
@@ -31,7 +33,7 @@ export const routes: AppRoute[] = [
   {
     path: "/login",
     element: (
-      <Layout showNav={false} showSidebar={false}>
+      <Layout showNav={false}>
         <Login />
       </Layout>
     ),
@@ -40,8 +42,8 @@ export const routes: AppRoute[] = [
   {
     path: "/register",
     element: (
-      <Layout showNav={false} showSidebar={false}>
-        <Register></Register>
+      <Layout showNav={false}>
+        <Register />
       </Layout>
     ),
     title: "Register",
@@ -49,8 +51,10 @@ export const routes: AppRoute[] = [
   {
     path: "/favorites",
     element: (
-      <Layout showNav={true} showSidebar={true}>
-        <Favorites />
+      <Layout>
+        <RequireAuth>
+          <Favorites />
+        </RequireAuth>
       </Layout>
     ),
     title: "Favorites",
@@ -58,8 +62,10 @@ export const routes: AppRoute[] = [
   {
     path: "/search",
     element: (
-      <Layout showNav={true} showSidebar={true}>
-        <Search />
+      <Layout>
+        <RequireAuth>
+          <Search />
+        </RequireAuth>
       </Layout>
     ),
     title: "Search",
@@ -67,7 +73,7 @@ export const routes: AppRoute[] = [
   {
     path: "/about",
     element: (
-      <Layout showNav={true} showSidebar={false}>
+      <Layout>
         <About />
       </Layout>
     ),
@@ -76,11 +82,33 @@ export const routes: AppRoute[] = [
   {
     path: "/movie/:movieId",
     element: (
-      <Layout showNav={true} showSidebar={false}>
-        <MovieDetails />
+      <Layout fullBleed>
+        <RequireAuth>
+          <MovieDetails />
+        </RequireAuth>
       </Layout>
     ),
     title: "Details",
+  },
+  {
+    path: "*",
+    element: (
+      <Layout>
+        <div style={{ padding: "40px var(--gutter)" }}>
+          <Notice
+            title="There's no page here"
+            action={
+              <Link to="/" className="btn btn-primary">
+                Go to Home
+              </Link>
+            }
+          >
+            The link may be wrong or out of date.
+          </Notice>
+        </div>
+      </Layout>
+    ),
+    title: "Not found",
   },
 ];
 
